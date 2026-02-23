@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQ テスト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --accent: #c8401a;
+    --accent2: #1a4fc8;
+    --muted: #888;
+    --border: #ccc;
+    --card: #fff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.05) 39px, rgba(0,0,0,0.05) 40px);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* ===== TOP SCREEN ===== */
+  #screen-start {
+    text-align: center;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .title-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .title-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 15vw, 120px);
+    line-height: 0.85;
+    color: var(--ink);
+    letter-spacing: -2px;
+  }
+
+  .title-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    margin: 28px auto;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 28px 0;
+    text-align: left;
+  }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+
+  .info-card .label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .info-card .value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+  }
+
+  .info-card .unit {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    padding: 16px 48px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    text-transform: uppercase;
+  }
+
+  .btn:hover { background: var(--accent); }
+  .btn:active { transform: scale(0.98); }
+
+  /* ===== QUESTION SCREEN ===== */
+  #screen-quiz { display: none; animation: fadeIn 0.4s ease; }
+
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .q-category {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(17px, 3vw, 22px);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    min-height: 80px;
+  }
+
+  .q-visual {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 24px;
+    text-align: center;
+    font-family: monospace;
+    font-size: clamp(16px, 4vw, 22px);
+    letter-spacing: 6px;
+    line-height: 2.2;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover { border-color: var(--ink); background: #f9f7f3; }
+
+  .option-btn.selected { border-color: var(--accent2); background: #eef3ff; }
+  .option-btn.correct  { border-color: #1a8c4c; background: #e8f7ef; }
+  .option-btn.wrong    { border-color: var(--accent); background: #fef0ed; }
+
+  .option-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    min-width: 20px;
+  }
+
+  .timer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .timer {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--ink);
+    transition: color 0.3s;
+  }
+
+  .timer.urgent { color: var(--accent); }
+
+  .next-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 10px 28px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, background 0.2s;
+  }
+
+  .next-btn.visible { opacity: 1; pointer-events: all; }
+  .next-btn:hover { background: var(--accent); }
+
+  /* ===== RESULT SCREEN ===== */
+  #screen-result { display: none; animation: fadeIn 0.6s ease; text-align: center; }
+
+  .iq-display {
+    margin: 28px 0;
+  }
+
+  .iq-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .iq-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(90px, 20vw, 150px);
+    line-height: 0.9;
+    color: var(--ink);
+  }
+
+  .iq-range {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .score-detail {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 28px 0;
+    text-align: left;
+  }
+
+  .score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 14px;
+  }
+
+  .score-card .cat { font-size: 10px; letter-spacing: 3px; color: var(--muted); }
+  .score-card .sc  { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent); }
+  .score-card .total { font-size: 12px; color: var(--muted); }
+
+  .rank-badge {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    padding: 8px 24px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    margin: 12px 0 20px;
+  }
+
+  .retry-btn {
+    background: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    padding: 14px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .retry-btn:hover { background: var(--ink); color: #fff; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- START SCREEN -->
+<div id="screen-start">
+  <div class="title-label">知性の測定</div>
+  <div class="title-main">IQ<br>TEST</div>
+  <div class="divider"></div>
+  <div class="title-sub">論理的思考・空間認識・言語能力・数的推論<br>4つの分野から総合的に知能を評価します。</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="label">問題数</div>
+      <div class="value">10<span class="unit">問</span></div>
+    </div>
+    <div class="info-card">
+      <div class="label">制限時間/問</div>
+      <div class="value">30<span class="unit">秒</span></div>
+    </div>
+    <div class="info-card">
+      <div class="label">カテゴリ</div>
+      <div class="value">4<span class="unit">種</span></div>
+    </div>
+    <div class="info-card">
+      <div class="label">満点IQ目安</div>
+      <div class="value">145</div>
+    </div>
+  </div>
+  <button class="btn" onclick="startTest()">テスト開始</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="screen-quiz">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">1 / 10</div>
+  </div>
+  <div class="q-category" id="q-category"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="q-visual" id="q-visual" style="display:none"></div>
+  <div class="options" id="options"></div>
+  <div class="timer-row">
+    <div class="timer" id="timer">30</div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題 →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="screen-result">
+  <div class="title-label">テスト結果</div>
+  <div class="iq-display">
+    <div class="iq-label">推定 IQ スコア</div>
+    <div class="iq-number" id="result-iq">--</div>
+    <div class="iq-range" id="result-range"></div>
+  </div>
+  <div class="rank-badge" id="result-rank"></div>
+  <div class="score-detail" id="score-detail"></div>
+  <div class="divider"></div>
+  <button class="retry-btn" onclick="retryTest()">もう一度挑戦</button>
+</div>
+
+</div>
+
+<script>
+const allQuestions = [
+  // ── 図形・パターン認識 (8問) ──
+  {
+    cat: "図形・パターン認識",
+    text: "下のパターンの「?」に入る図形を選んでください。",
+    visual: "■ □ ■ □ ■ ?",
+    options: ["□", "■", "△", "○"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "次のパターンを見て、「?」に入る記号を選んでください。",
+    visual: "▲ ▲▲ ▲▲▲ ?",
+    options: ["▲▲▲▲", "▲", "▲▲", "▲▲▲▲▲"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "下のグリッドのパターンで「?」に入るものは？",
+    visual: "A  B  A\nB  A  B\nA  B  ?",
+    options: ["A", "B", "C", "D"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "次のパターンの「?」に入るものを選んでください。",
+    visual: "○ ● ○ ● ○ ?",
+    options: ["●", "○", "□", "△"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "規則性を見つけて「?」に入る数を選んでください。",
+    visual: "1  4  9  16  25  ?",
+    options: ["36", "30", "35", "49"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "次の行列の「?」に入るものは？",
+    visual: "◆ ◇ ◆\n◇ ◆ ◇\n◆ ◇ ?",
+    options: ["◆", "◇", "○", "□"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "以下のパターンで次に来るものを選んでください。",
+    visual: "AB  BC  CD  DE  ?",
+    options: ["EF", "DE", "FG", "EE"],
+    answer: 0
+  },
+  {
+    cat: "図形・パターン認識",
+    text: "このパターンの「?」に入るものは？",
+    visual: "Z  Y  X  W  ?",
+    options: ["V", "U", "T", "W"],
+    answer: 0
+  },
+
+  // ── 数列・数学 (8問) ──
+  {
+    cat: "数列・数学",
+    text: "次の数列の「?」に入る数字を選んでください。",
+    visual: "2  4  8  16  ?",
+    options: ["32", "20", "24", "28"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "次の数列の「?」に入る数字は何ですか？",
+    visual: "1  1  2  3  5  8  ?",
+    options: ["13", "11", "15", "10"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "ある数に7を足して3倍すると39になります。その数はいくつですか？",
+    visual: null,
+    options: ["6", "8", "5", "7"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "次の数列の「?」に入る数字を選んでください。",
+    visual: "3  6  12  24  ?",
+    options: ["48", "36", "42", "30"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "次の数列の「?」に入る数字を選んでください。",
+    visual: "100  91  83  76  70  ?",
+    options: ["65", "63", "67", "60"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "3人で仕事をすると6日かかります。同じ仕事を2人でやると何日かかりますか？",
+    visual: null,
+    options: ["9日", "4日", "12日", "8日"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "次の数列の「?」に入る数字を選んでください。",
+    visual: "1  3  7  15  31  ?",
+    options: ["63", "47", "55", "61"],
+    answer: 0
+  },
+  {
+    cat: "数列・数学",
+    text: "縦4cm・横6cmの長方形と面積が同じ正方形の一辺は何cmですか？",
+    visual: null,
+    options: ["約4.9cm", "5cm", "4cm", "6cm"],
+    answer: 0
+  },
+
+  // ── 言語・語彙 (7問) ──
+  {
+    cat: "言語・語彙",
+    text: "「温故知新」の意味として最も適切なものはどれですか？",
+    visual: null,
+    options: ["古いことを学び新しい知識を得る", "古い習慣を捨て新しい道を進む", "故郷を大切にする心", "温かい心で人と接する"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "「驕り」の対義語に最も近い言葉はどれですか？",
+    visual: null,
+    options: ["謙虚", "傲慢", "誠実", "臆病"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "「一期一会」の意味として最も適切なものはどれですか？",
+    visual: null,
+    options: ["一生に一度の出会いを大切にする", "一つの期間に一つの出来事", "短い時間に多くを学ぶ", "一人で困難を乗り越える"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "「漸進」の意味はどれですか？",
+    visual: null,
+    options: ["少しずつ前に進む", "一気に進む", "後退する", "立ち止まる"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "「起承転結」の「転」はどの役割を担いますか？",
+    visual: null,
+    options: ["話題を転換し展開する", "話を始める", "話をまとめる", "前の内容を続ける"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "次の中で「類義語」の組み合わせはどれですか？",
+    visual: null,
+    options: ["迅速・敏速", "肯定・否定", "開始・終了", "進歩・後退"],
+    answer: 0
+  },
+  {
+    cat: "言語・語彙",
+    text: "「付和雷同」の意味はどれですか？",
+    visual: null,
+    options: ["自分の考えなく他人に同調する", "雷のように素早く行動する", "力を合わせて困難を乗り越える", "物事を深く考える"],
+    answer: 0
+  },
+
+  // ── 空間認識 (7問) ──
+  {
+    cat: "空間認識",
+    text: "正方形の紙を対角線で2回折りたたんだ後、角を切り取りました。開くといくつの穴があきますか？",
+    visual: null,
+    options: ["4個", "1個", "2個", "8個"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "サイコロの向かい合う面の数を足すと必ず7になります。「1」の面が上にある時、下の面の数字はいくつですか？",
+    visual: null,
+    options: ["6", "2", "5", "4"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "立方体を3方向から切断して27個の小立方体を作りました。表面が全く塗られていない小立方体はいくつですか？",
+    visual: null,
+    options: ["1個", "6個", "8個", "0個"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "正方形の紙を半分に2回折ると、何枚重なりますか？",
+    visual: null,
+    options: ["4枚", "2枚", "6枚", "8枚"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "時計が3時15分を指しています。長針と短針の間の角度は何度ですか？",
+    visual: null,
+    options: ["7.5度", "90度", "45度", "15度"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "直方体（縦2・横3・高さ4）の体積はいくつですか？",
+    visual: null,
+    options: ["24", "18", "20", "30"],
+    answer: 0
+  },
+  {
+    cat: "空間認識",
+    text: "鏡に映した「b」の文字はどれになりますか？",
+    visual: null,
+    options: ["d", "p", "q", "b"],
+    answer: 0
+  }
+];
+
+// カテゴリごとにバランスよく2〜3問選び計10問にする
+function pickQuestions() {
+  const cats = ["図形・パターン認識", "数列・数学", "言語・語彙", "空間認識"];
+  const bycat = {};
+  cats.forEach(c => { bycat[c] = allQuestions.filter(q => q.cat === c).sort(() => Math.random() - 0.5); });
+  // 各カテゴリから2問、残り2問をランダムに追加
+  let picked = [];
+  cats.forEach(c => picked.push(...bycat[c].slice(0, 2)));
+  const rest = allQuestions.filter(q => !picked.includes(q)).sort(() => Math.random() - 0.5);
+  picked.push(...rest.slice(0, 2));
+  return picked.sort(() => Math.random() - 0.5);
+}
+
+let questions = [];
+let currentQ = 0;
+let answers = [];
+let timer = null;
+let timeLeft = 30;
+let answered = false;
+let categoryScores = {};
+
+function startTest() {
+  questions = pickQuestions();
+  currentQ = 0;
+  answers = [];
+  categoryScores = {};
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  selectedIdx = null;
+  timeLeft = 30;
+  const q = questions[currentQ];
+
+  document.getElementById('q-category').textContent = q.cat;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress-text').textContent = `${currentQ + 1} / ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / questions.length) * 100}%`;
+
+  const visual = document.getElementById('q-visual');
+  if (q.visual) {
+    visual.style.display = 'block';
+    visual.textContent = q.visual;
+  } else {
+    visual.style.display = 'none';
+  }
+
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = '30';
+  timerEl.classList.remove('urgent');
+
+  document.getElementById('next-btn').classList.remove('visible');
+
+  const optionsEl = document.getElementById('options');
+  const letters = ['A', 'B', 'C', 'D'];
+  optionsEl.innerHTML = q.options.map((opt, i) => `
+    <button class="option-btn" onclick="selectAnswer(${i})" id="opt-${i}">
+      <span class="option-letter">${letters[i]}</span>
+      ${opt}
+    </button>
+  `).join('');
+
+  clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+    if (timeLeft <= 10) timerEl.classList.add('urgent');
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      if (!answered) confirmAnswer(selectedIdx ?? -1);
+      document.getElementById('next-btn').classList.add('visible');
+    }
+  }, 1000);
+}
+
+let selectedIdx = null;
+
+function selectAnswer(idx) {
+  if (answered) return;
+
+  selectedIdx = idx;
+
+  // ハイライトの更新（選択中のみ表示）
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.remove('selected');
+    if (i === idx) btn.classList.add('selected');
+  });
+
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function confirmAnswer(idx) {
+  answered = true;
+  clearInterval(timer);
+
+  const q = questions[currentQ];
+  const correct = q.answer;
+  answers.push(idx === correct);
+
+  if (!categoryScores[q.cat]) categoryScores[q.cat] = { correct: 0, total: 0 };
+  categoryScores[q.cat].total++;
+  if (idx === correct) categoryScores[q.cat].correct++;
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.remove('selected');
+    if (i === correct) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+  });
+}
+
+function nextQuestion() {
+  if (!answered) {
+    if (selectedIdx === null) return; // 未選択なら何もしない
+    confirmAnswer(selectedIdx);
+  }
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    document.getElementById('screen-quiz').style.animation = 'none';
+    setTimeout(() => {
+      document.getElementById('screen-quiz').style.animation = 'fadeIn 0.4s ease';
+      showQuestion();
+    }, 10);
+  }
+}
+
+function showResult() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'block';
+
+  const correct = answers.filter(Boolean).length;
+  const ratio = correct / 10;
+
+  // IQ calculation (simplified curve)
+  const iq = Math.round(70 + ratio * 75 + (ratio > 0.7 ? (ratio - 0.7) * 30 : 0));
+  const clampedIQ = Math.min(145, Math.max(70, iq));
+
+  document.getElementById('result-iq').textContent = clampedIQ;
+
+  let rank, range;
+  if (clampedIQ >= 130) { rank = "非常に優秀（Gifted）"; range = "上位2%以内"; }
+  else if (clampedIQ >= 120) { rank = "優秀（Superior）"; range = "上位9%以内"; }
+  else if (clampedIQ >= 110) { rank = "平均以上（High Average）"; range = "上位25%以内"; }
+  else if (clampedIQ >= 90)  { rank = "平均（Average）"; range = "中央50%"; }
+  else if (clampedIQ >= 80)  { rank = "平均以下（Low Average）"; range = "下位25%"; }
+  else                        { rank = "要学習（Below Average）"; range = "下位9%"; }
+
+  document.getElementById('result-rank').textContent = rank;
+  document.getElementById('result-range').textContent = `${range} ｜ 正解数 ${correct} / ${questions.length}`;
+
+  const catOrder = ["図形・パターン認識", "数列・数学", "言語・語彙", "空間認識"];
+  const detailEl = document.getElementById('score-detail');
+  detailEl.innerHTML = catOrder.map(cat => {
+    const s = categoryScores[cat] || { correct: 0, total: 0 };
+    return `
+      <div class="score-card">
+        <div class="cat">${cat}</div>
+        <div class="sc">${s.correct}<span class="total"> / ${s.total}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function retryTest() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-start').style.display = 'block';
+  document.getElementById('screen-start').style.animation = 'fadeIn 0.6s ease';
+}
+</script>
+</body>
+</html>
